@@ -1,0 +1,58 @@
+name: word_revision_skill
+version: "1.0.0"
+description: 为Word文档批量添加修订记录表
+author: CodeBot Agent
+type: document-processing
+
+capabilities:
+  - 批量处理文件夹内所有 .docx 文档
+  - 在文档末尾自动插入修订记录表格
+  - 自定义表格标题
+  - 支持多版本修订记录
+  - 自动设置表格格式和样式
+
+inputs:
+  input_dir:
+    type: string
+    required: true
+    description: 输入文档目录路径
+  output_dir:
+    type: string
+    required: true
+    description: 输出文档目录路径
+  revisions:
+    type: array
+    required: false
+    default: []
+    description: 修订记录列表
+    items:
+      type: object
+      properties:
+        version: {type: string, description: 版本号}
+        date: {type: string, description: 修订日期}
+        author: {type: string, description: 修订人}
+        description: {type: string, description: 修订内容}
+  title:
+    type: string
+    required: false
+    default: "修订记录"
+    description: 表格标题
+  page_break:
+    type: boolean
+    required: false
+    default: true
+    description: 是否在表格前插入分页符
+
+outputs:
+  results:
+    type: array
+    description: 每个文件的处理结果
+  summary:
+    type: object
+    description: 处理摘要统计
+
+dependencies:
+  - python-docx>=0.8.11
+
+tests:
+  - test_word_revision_skill.py

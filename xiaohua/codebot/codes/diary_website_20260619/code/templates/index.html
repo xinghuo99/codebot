@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人日记</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: #f5f5f5; color: #333; }
+        .container { max-width: 900px; margin: 0 auto; padding: 20px; }
+        header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px 0; margin-bottom: 30px; }
+        header h1 { text-align: center; font-size: 28px; }
+        header p { text-align: center; opacity: 0.8; margin-top: 5px; }
+        .toolbar { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; }
+        .btn { padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; text-decoration: none; display: inline-block; }
+        .btn-primary { background: #667eea; color: white; }
+        .btn-primary:hover { background: #5a6fd6; }
+        .btn-outline { background: white; color: #667eea; border: 1px solid #667eea; }
+        .btn-outline:hover { background: #f0f0ff; }
+        .btn-danger { background: #e74c3c; color: white; }
+        .search-box { flex: 1; min-width: 200px; padding: 10px 15px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; }
+        .stats { display: flex; gap: 20px; margin-bottom: 20px; flex-wrap: wrap; }
+        .stat-card { background: white; padding: 15px 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); flex: 1; min-width: 100px; text-align: center; }
+        .stat-card .num { font-size: 24px; font-weight: bold; color: #667eea; }
+        .stat-card .label { font-size: 12px; color: #999; margin-top: 5px; }
+        .diary-list { display: flex; flex-direction: column; gap: 15px; }
+        .diary-card { background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); transition: transform 0.2s; }
+        .diary-card:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+        .diary-card h3 { margin-bottom: 8px; }
+        .diary-card h3 a { color: #333; text-decoration: none; }
+        .diary-card h3 a:hover { color: #667eea; }
+        .diary-card .meta { font-size: 12px; color: #999; margin-bottom: 10px; }
+        .diary-card .preview { font-size: 14px; color: #666; line-height: 1.6; }
+        .tag { display: inline-block; background: #e8ecff; color: #667eea; padding: 2px 8px; border-radius: 4px; font-size: 11px; margin-right: 5px; }
+        .mood { display: inline-block; font-size: 16px; }
+        .empty { text-align: center; padding: 60px 20px; color: #999; }
+        .empty .icon { font-size: 48px; margin-bottom: 15px; }
+        .flash { padding: 12px 20px; border-radius: 6px; margin-bottom: 15px; }
+        .flash-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .flash-error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .tag-filter { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 15px; }
+        .tag-filter a { display: inline-block; padding: 4px 12px; border-radius: 20px; border: 1px solid #ddd; font-size: 12px; text-decoration: none; color: #666; }
+        .tag-filter a.active { background: #667eea; color: white; border-color: #667eea; }
+        .tag-filter a:hover { background: #e8ecff; }
+        .tag-filter a.active:hover { background: #5a6fd6; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>📔 我的日记</h1>
+            <p>记录每一天的生活与思考</p>
+        </div>
+    </header>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <div class="toolbar">
+            <a href="{{ url_for('new_diary') }}" class="btn btn-primary">+ 写日记</a>
+            <a href="{{ url_for('export_json') }}" class="btn btn-outline">导出 JSON</a>
+            <a href="{{ url_for('export_markdown') }}" class="btn btn-outline">导出 MD</a>
+            <form style="display:flex;flex:1;gap:5px;" method="get">
+                <input type="text" name="q" class="search-box" placeholder="搜索日记..." value="{{ current_keyword }}">
+                <button type="submit" class="btn btn-primary">搜索</button>
+            </form>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="num">{{ stats.total }}</div>
+                <div class="label">总日记</div>
+            </div>
+            <div class="stat-card">
+                <div class="num">{{ stats.total_words }}</div>
+                <div class="label">总字数</div>
+            </div>
+            <div class="stat-card">
+                <div class="num">{{ stats.this_month }}</div>
+                <div class="label">本月</div>
+            </div>
+            <div class="stat-card">
+                <div class="num">{{ stats.tags }}</div>
+                <div class="label">标签</div>
+            </div>
+        </div>
+
+        {% if tags %}
+        <div class="tag-filter">
+            <a href="{{ url_for('index', q=current_keyword) }}" class="{% if not current_tag %}active{% endif %}">全部</a>
+            {% for tag, count in tags %}
+            <a href="{{ url_for('index', tag=tag, q=current_keyword) }}" class="{% if current_tag == tag %}active{% endif %}">{{ tag }} ({{ count }})</a>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="diary-list">
+            {% if diaries %}
+                {% for diary in diaries %}
+                <div class="diary-card">
+                    <h3>
+                        <a href="{{ url_for('view_diary', diary_id=diary.id) }}">{{ diary.title }}</a>
+                        <span class="mood">
+                            {% if diary.mood == 'happy' %}😊
+                            {% elif diary.mood == 'sad' %}😢
+                            {% elif diary.mood == 'excited' %}🤩
+                            {% elif diary.mood == 'anxious' %}😰
+                            {% elif diary.mood == 'calm' %}😌
+                            {% else %}😐{% endif %}
+                        </span>
+                    </h3>
+                    <div class="meta">
+                        {{ diary.date|format_date }} | 
+                        {% for tag in diary.tags %}
+                        <span class="tag">{{ tag }}</span>
+                        {% endfor %}
+                    </div>
+                    <div class="preview">{{ diary.content[:150] }}{% if diary.content|length > 150 %}...{% endif %}</div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty">
+                    <div class="icon">📝</div>
+                    <p>还没有日记，开始写第一篇吧！</p>
+                    <a href="{{ url_for('new_diary') }}" class="btn btn-primary" style="margin-top:15px;">写日记</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

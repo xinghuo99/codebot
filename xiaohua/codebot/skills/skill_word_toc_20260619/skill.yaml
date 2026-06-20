@@ -1,0 +1,46 @@
+name: word_toc_skill
+version: "1.0.0"
+description: 为Word文档批量添加自动目录
+author: CodeBot Agent
+type: document-processing
+
+capabilities:
+  - 批量处理文件夹内所有 .docx 文档
+  - 自动检测文档中的标题样式
+  - 在文档开头生成目录（含页码）
+  - 支持多级标题层级
+  - 自定义目录标题
+
+inputs:
+  input_dir:
+    type: string
+    required: true
+    description: 输入文档目录路径
+  output_dir:
+    type: string
+    required: true
+    description: 输出文档目录路径
+  title:
+    type: string
+    required: false
+    default: "目录"
+    description: 目录标题
+  max_level:
+    type: integer
+    required: false
+    default: 3
+    description: 最大标题层级
+
+outputs:
+  results:
+    type: array
+    description: 每个文件的处理结果
+  summary:
+    type: object
+    description: 处理摘要统计
+
+dependencies:
+  - python-docx>=0.8.11
+
+tests:
+  - test_word_toc_skill.py

@@ -1,0 +1,63 @@
+name: ppt_polish_skill
+version: "1.0.0"
+description: 对PowerPoint演示文稿进行批量润色
+author: CodeBot Agent
+type: document-processing
+
+capabilities:
+  - 批量处理文件夹内所有 .pptx 文件
+  - 统一字体样式
+  - 应用预设配色方案（professional/modern/warm/cool）
+  - 统一标题样式
+  - 自动添加结束页
+  - 表格美化
+
+inputs:
+  input_dir:
+    type: string
+    required: true
+    description: 输入PPT文件目录
+  output_dir:
+    type: string
+    required: true
+    description: 输出目录
+  font_name:
+    type: string
+    required: false
+    default: "微软雅黑"
+    description: 统一字体名称
+  color_scheme:
+    type: string
+    required: false
+    default: "professional"
+    enum: ["professional", "modern", "warm", "cool"]
+    description: 配色方案
+  add_slide_numbers:
+    type: boolean
+    required: false
+    default: true
+    description: 是否添加页码
+  add_thank_you_slide:
+    type: boolean
+    required: false
+    default: true
+    description: 是否添加结束页
+  unify_title_style:
+    type: boolean
+    required: false
+    default: true
+    description: 是否统一标题样式
+
+outputs:
+  results:
+    type: array
+    description: 每个文件的处理结果
+  summary:
+    type: object
+    description: 处理摘要统计
+
+dependencies:
+  - python-pptx>=0.6.21
+
+tests:
+  - test_ppt_polish_skill.py

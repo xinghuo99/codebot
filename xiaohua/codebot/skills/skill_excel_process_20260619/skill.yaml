@@ -1,0 +1,60 @@
+name: excel_process_skill
+version: "1.0.0"
+description: 对Excel文档数据进行分类加工处理
+author: CodeBot Agent
+type: data-processing
+
+capabilities:
+  - 按指定列对Excel数据进行分类
+  - 支持按条件筛选数据（等于/包含/大于/小于/不等于）
+  - 按列分组汇总（求和/计数/平均值/最大值/最小值）
+  - 输出模式：单文件多Sheet 或 多文件
+  - 批量处理文件夹内所有 .xlsx 文件
+
+inputs:
+  input_dir:
+    type: string
+    required: true
+    description: 输入Excel文件目录
+  output_dir:
+    type: string
+    required: true
+    description: 输出目录
+  action:
+    type: string
+    required: true
+    enum: ["classify", "filter", "summarize"]
+    description: 操作类型
+  column:
+    type: string
+    required: true
+    description: 目标列名
+  condition:
+    type: string
+    required: false
+    enum: ["equals", "contains", "greater", "less", "not_equals"]
+    description: 筛选条件
+  value:
+    type: string
+    required: false
+    description: 筛选值/汇总列名
+  output_mode:
+    type: string
+    required: false
+    default: "sheets"
+    enum: ["sheets", "files"]
+    description: 分类输出模式
+
+outputs:
+  results:
+    type: array
+    description: 每个文件的处理结果
+  summary:
+    type: object
+    description: 处理摘要统计
+
+dependencies:
+  - openpyxl>=3.1.0
+
+tests:
+  - test_excel_process_skill.py

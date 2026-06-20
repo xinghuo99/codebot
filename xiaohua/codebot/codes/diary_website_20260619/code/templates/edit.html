@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if diary %}编辑日记{% else %}写日记{% endif %} - 个人日记</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: "Microsoft YaHei", sans-serif; background: #f5f5f5; color: #333; }
+        .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+        header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px 0; margin-bottom: 30px; }
+        header h1 { text-align: center; font-size: 24px; }
+        .nav { margin-bottom: 20px; }
+        .btn { padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; text-decoration: none; display: inline-block; }
+        .btn-primary { background: #667eea; color: white; font-size: 16px; padding: 12px 30px; }
+        .btn-outline { background: white; color: #667eea; border: 1px solid #667eea; }
+        .form-card { background: white; border-radius: 8px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-weight: bold; margin-bottom: 8px; color: #555; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; font-family: inherit; }
+        .form-group textarea { min-height: 250px; line-height: 1.6; resize: vertical; }
+        .form-group .hint { font-size: 12px; color: #999; margin-top: 5px; }
+        .form-row { display: flex; gap: 15px; }
+        .form-row .form-group { flex: 1; }
+        .flash { padding: 12px 20px; border-radius: 6px; margin-bottom: 15px; }
+        .flash-error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>📔 {% if diary %}编辑日记{% else %}写日记{% endif %}</h1>
+        </div>
+    </header>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <div class="nav">
+            <a href="{{ url_for('index') }}" class="btn btn-outline">← 返回列表</a>
+        </div>
+
+        <div class="form-card">
+            <form method="post">
+                <div class="form-group">
+                    <label>标题 *</label>
+                    <input type="text" name="title" value="{{ diary.title if diary else '' }}" placeholder="给日记起个标题..." required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>心情</label>
+                        <select name="mood">
+                            <option value="happy" {% if diary and diary.mood == 'happy' %}selected{% endif %}>😊 开心</option>
+                            <option value="sad" {% if diary and diary.mood == 'sad' %}selected{% endif %}>😢 难过</option>
+                            <option value="excited" {% if diary and diary.mood == 'excited' %}selected{% endif %}>🤩 兴奋</option>
+                            <option value="anxious" {% if diary and diary.mood == 'anxious' %}selected{% endif %}>😰 焦虑</option>
+                            <option value="calm" {% if diary and diary.mood == 'calm' %}selected{% endif %}>😌 平静</option>
+                            <option value="neutral" {% if diary and diary.mood == 'neutral' %}selected{% endif %}>😐 一般</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>标签</label>
+                        <input type="text" name="tags" value="{{ diary.tags|join(', ') if diary else '' }}" placeholder="用逗号分隔，如：python, 学习">
+                        <div class="hint">多个标签用逗号分隔</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>内容 * (支持 Markdown 格式)</label>
+                    <textarea name="content" placeholder="今天发生了什么..." required>{{ diary.content if diary else '' }}</textarea>
+                    <div class="hint">支持 Markdown 格式：**粗体**、*斜体*、# 标题、`代码` 等</div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">{% if diary %}保存修改{% else %}发布日记{% endif %}</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

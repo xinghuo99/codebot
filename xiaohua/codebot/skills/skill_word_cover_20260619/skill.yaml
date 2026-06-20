@@ -1,0 +1,71 @@
+name: word_cover_skill
+version: "1.0.0"
+description: 为Word文档批量添加封面页
+author: CodeBot Agent
+type: document-processing
+
+capabilities:
+  - 批量处理文件夹内所有 .docx 文档
+  - 在文档开头自动插入封面页
+  - 自定义标题、副标题、作者、日期
+  - 支持公司名称和分隔线
+  - 自定义字体大小和颜色
+
+inputs:
+  input_dir:
+    type: string
+    required: true
+    description: 输入文档目录路径
+  output_dir:
+    type: string
+    required: true
+    description: 输出文档目录路径
+  title:
+    type: string
+    required: false
+    default: "文档标题"
+    description: 封面标题
+  subtitle:
+    type: string
+    required: false
+    default: ""
+    description: 副标题
+  author:
+    type: string
+    required: false
+    default: ""
+    description: 作者
+  date:
+    type: string
+    required: false
+    default: ""
+    description: 日期
+  company:
+    type: string
+    required: false
+    default: ""
+    description: 公司名称
+  title_font_size:
+    type: integer
+    required: false
+    default: 28
+    description: 标题字号
+  title_color:
+    type: array
+    required: false
+    default: [0, 51, 102]
+    description: 标题颜色 RGB
+
+outputs:
+  results:
+    type: array
+    description: 每个文件的处理结果
+  summary:
+    type: object
+    description: 处理摘要统计
+
+dependencies:
+  - python-docx>=0.8.11
+
+tests:
+  - test_word_cover_skill.py
