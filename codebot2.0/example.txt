@@ -1,0 +1,118 @@
+============================================================
+  CodeBot - 配置指南
+============================================================
+
+一、快速开始（推荐）
+
+1. 在项目根目录（f:\myproject\codebot\）创建 .env 文件：
+
+   复制以下内容到 .env 文件中，替换为你的实际 API Key：
+
+   ┌──────────────────────────────────────────────────────┐
+   │ # CodeBot 配置文件                                   │
+   │ # 必须配置项                                         │
+   │ CODEBOT_API_KEY=sk-your-api-key-here                 │
+   │                                                      │
+   │ # 可选配置项（以下为默认值，可按需修改）              │
+   │ CODEBOT_API_BASE=https://api.openai.com/v1           │
+   │ CODEBOT_MODEL=gpt-4o                                 │
+   │ CODEBOT_TEMPERATURE=0.3                              │
+   │ CODEBOT_MAX_TOKENS=8192                              │
+   │ CODEBOT_TIMEOUT=120                                  │
+   │ CODEBOT_MAX_ITERATIONS=30                            │
+   │ CODEBOT_VERBOSE=false                                │
+   │ CODEBOT_AUTO_APPROVE=false                           │
+   │                                                      │
+   │ # 或使用 OPENAI 标准变量名（效果相同）               │
+   │ # OPENAI_API_KEY=sk-your-api-key-here                │
+   │ # OPENAI_API_BASE=https://api.openai.com/v1          │
+   └──────────────────────────────────────────────────────┘
+
+2. 保存文件后，运行 CodeBot：
+
+   python main.py
+
+   ＞ 首次运行会自动检测 .env 文件并加载配置。
+
+============================================================
+
+二、不同 API 服务商的配置示例
+
+▸ 使用 OpenAI 官方 API：
+
+    CODEBOT_API_KEY=sk-proj-xxxxxxxxxxxxxxxxxxxx
+    CODEBOT_API_BASE=https://api.openai.com/v1
+    CODEBOT_MODEL=gpt-4o
+
+▸ 使用 Azure OpenAI：
+
+    CODEBOT_API_KEY=your-azure-api-key
+    CODEBOT_API_BASE=https://your-resource.openai.azure.com/
+    CODEBOT_MODEL=gpt-4o
+
+▸ 使用国内代理（如 DeepSeek、智谱等兼容 OpenAI 接口的服务）：
+
+    CODEBOT_API_KEY=your-api-key
+    CODEBOT_API_BASE=https://api.deepseek.com/v1
+    CODEBOT_MODEL=deepseek-chat
+
+▸ 使用本地 Ollama：
+
+    CODEBOT_API_KEY=ollama
+    CODEBOT_API_BASE=http://localhost:11434/v1
+    CODEBOT_MODEL=qwen2.5:7b
+
+============================================================
+
+三、通过环境变量配置（不创建 .env 文件）
+
+Windows PowerShell：
+
+    $env:CODEBOT_API_KEY="sk-your-api-key-here"
+    $env:CODEBOT_MODEL="gpt-4o"
+    python main.py
+
+Windows CMD：
+
+    set CODEBOT_API_KEY=sk-your-api-key-here
+    set CODEBOT_MODEL=gpt-4o
+    python main.py
+
+Linux / Mac：
+
+    export CODEBOT_API_KEY="sk-your-api-key-here"
+    export CODEBOT_MODEL="gpt-4o"
+    python main.py
+
+============================================================
+
+四、配置项说明
+
+| 配置项               | 说明                | 默认值                        |
+|----------------------|---------------------|-------------------------------|
+| CODEBOT_API_KEY      | API 密钥（必填）    | 无（必须配置）                |
+| CODEBOT_API_BASE     | API 接口地址        | https://api.openai.com/v1     |
+| CODEBOT_MODEL        | 模型名称            | gpt-4o                        |
+| CODEBOT_TEMPERATURE  | 生成温度 (0-2)      | 0.3                           |
+| CODEBOT_MAX_TOKENS   | 最大输出 Token      | 8192                          |
+| CODEBOT_TIMEOUT      | 请求超时（秒）      | 120                           |
+| CODEBOT_MAX_ITERATIONS | 最大迭代次数      | 30                            |
+| CODEBOT_VERBOSE      | 详细输出模式        | false                         |
+| CODEBOT_AUTO_APPROVE | 自动批准工具调用    | false                         |
+
+============================================================
+
+五、常见问题
+
+Q: 提示 "Missing credentials" 怎么办？
+A: 确保 .env 文件在项目根目录，且 CODEBOT_API_KEY 已正确填写。
+
+Q: 支持哪些模型？
+A: 任何兼容 OpenAI Chat Completions API 的模型，包括 GPT-4o、
+   GPT-4、GPT-3.5、DeepSeek、Qwen、Llama 等。
+
+Q: .env 文件会被提交到 Git 吗？
+A: 已配置 .gitignore 忽略 .env 文件，不会被提交。
+
+Q: 如何验证配置是否正确？
+A: 运行 python main.py info，查看显示的 LLM Provider 和 Model。
